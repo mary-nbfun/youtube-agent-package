@@ -41,6 +41,28 @@
 - 资产复用优先 + 公共资产库晋升 + 索引三处同步：WORKFLOW 资产纪律、初始化 prompt【Drive 资产库三库】
 - 库存/欠账枚举实际集数、不报记忆总数：WORKFLOW 全局纪律、AUTOMATION 巡查任务
 
+## 前期准备清单（人类先备齐，再执行初始化 Prompt）
+
+部署前先把下表逐项备好：**去哪儿开通、拿回什么、放哪儿**都写清了。原则：账号注册、登录、授权、付费决策由人类本人做，Agent 只给分步指引；所有 token / API key / 密钥一律经**保险箱（安全存储）或连接器托管**交接，**不进聊天、不进仓库、不落明文文件**（凭证文件只登记路径，目录权限 700）。「拿回」一栏就是部署时要交到 Agent 手里的东西；可选的项可以后补，不挡第一支视频跑通。
+
+| # | 准备项 | 去哪儿准备 | 拿回什么（交接物） | 放哪儿 | 必需/可选 | 费用提示 |
+|---|---|---|---|---|---|---|
+| 1 | GitHub 账号 | github.com 注册 Agent 专用账号，装 gh CLI 并登录（`gh auth status` 能看到 active 账号） | 已登录的 gh 会话（账号名登记进 channel.yaml）；四仓由 Agent 建：workflow（私有）/ render（公开，Actions 帧渲染）/ assets（私有）/ privacy（公开，仅新建分支） | 登录态留在本机 gh；密码不交接、不入库 | 必需 | 免费；公开仓 Actions 有免费额度，私有仓注意分钟数 |
+| 2 | Google 账号 + YouTube 频道 | youtube.com 用频道主 Google 账号建频道（个人频道或品牌账号，定好就别换）；Studio 完成手机验证解锁高级功能 | 频道名 / handle / 频道 ID；频道主账号能进 studio.youtube.com 后台 | 账号密码人类自管，不交接 | 必需 | 免费 |
+| 3a | Google Cloud 项目（①新建分支） | console.cloud.google.com 建项目 → 启用 YouTube Data API v3 → 建 API key；OAuth 同意屏幕 + 桌面应用客户端，下载 `client_secret.json`；隐私页 URL 填入后点「发布应用」 | API key、`client_secret.json`、频道主跑一次 `yutu auth` 授权得到的 token | API key 经保险箱注册连接器；client_secret/token 放约定凭证目录（700），只登记路径 | 二选一（新建分支必需） | API 有免费配额 10,000 单位/天；Cloud 本身免费层够用，注意别开付费服务 |
+| 3b | 复用现有 Cloud 项目（②复用分支） | 不用新建：由已有项目的主理人交接；新频道所有者点授权链接同意（见 RUNBOOKS/10） | 频道授权 token + OAuth 客户端 ID/密钥 + 只读 API key，共三样 | 全部经保险箱/连接器托管交接，不经聊天传 | 二选一（复用分支必需） | 无新增费用；配额与同项目其他频道共用 10,000 单位/天 |
+| 4 | Google Drive 资产库 | drive.google.com 用资产归属账号登录，确认容量够（正片不入库存低清样片与素材） | 能建三库的 Drive 账号授权（主库/频道备份库/公共资产库由 Agent 建，folder ID 登记 channel.yaml） | 走 Drive 连接器授权，不交密码 | 必需 | 免费 15 GB 起；素材涨得快，预留扩容预算 |
+| 5 | Fish Audio（口播 TTS） | fish.audio 注册账号，开发者/API 页取 API key；先试听选定版声线（避热门撞声，选长尾声线） | API key + 定版声线 reference_id | key 经保险箱注册连接器；reference_id 登记 channel.yaml | 必需 | 有免费模型/额度但免费窗会到期，别当永久；长期用预留付费额度 |
+| 6 | Soundza（BGM/SFX） | soundza 官网开发者页取免费 key（搜索可无 key，下载/生成需 key） | API key | 经保险箱注册连接器 | 必需 | 免费 key 有下载存量上限（约 500 条量级）；素材可商用以官网口径为准 |
+| 7 | vidIQ（趋势观察） | vidiq.com 用频道邮箱注册免费版，在浏览器里 Google 授权关联本频道；点验证信解锁积分 | 已关联频道的 vidIQ 账号 | 账号人类自管；授权在人类浏览器完成 | 可选 | 免费版够观察；付费版按需再说 |
+| 8 | Canva（人工排版台） | canva.com 注册账号 | 已登录账号（只当排版台，生图主引擎仍是 Agent 自己） | 账号人类自管 | 可选 | 免费版有功能锁（去背景/透明 PNG 等） |
+| 9 | Cloudflare（素材抓取 QA/BS） | cloudflare.com 注册账号，控制台建 API token（Browser Run / Workers 相关权限，最小权限） | API token | token 只进保险箱，连接器托管调用，不写脚本/日志 | 必需（素材抓取分层线用） | 有免费层；注意 429 限流纪律，见 material-capture skill |
+| 10 | niche-finder（选题采集） | 自托管开源栈，本机容器（Docker/Podman）部署；给它单独一份 Data API key 写进它自己的 `.env` | 本机可启停的采集栈 + 其专用 API key | key 只进它自己的 `.env`（不入库），与只读连接器 key 分开 | 可选 | 软件免费；吃 Data API 配额，一周只用一次、平时停栈 |
+| 11 | 浏览器 + 插件（Studio 操作） | 人类常用 Chrome 登录频道主账号，装 Agent 的浏览器插件并保持在线；确认 studio.youtube.com 能直接进频道后台（不是只看到登录页） | 一台登录态稳定、插件在线的 Chrome（Studio 独有项只走它，迁移即停手） | 登录态留在人类 Chrome，不导出、不共享 | 必需 | 免费；设备/IP 固定，别频繁换环境 |
+| 12 | 本地环境 | Agent 运行机装好 Node 20+、ffmpeg、Python 3.11+、git、gh CLI；磁盘预留素材与成片空间，大文件暂存不用 /tmp | 上述工具可直接调用（`node -v` / `ffmpeg -version` / `python3 -V` 有输出） | 本机环境，无凭证 | 必需 | 免费开源工具 |
+
+备齐 1、2、3（a/b 二选一）、4、5、6、9、11、12 即可开始初始化；7、8、10 后补。接通细节与已知坑见 `CONNECTORS.md`，人类必办项与完成判据见本文件后文。
+
 ## 初始化部署 Prompt（复制给新自主 Agent，一次性搭好脚手架）
 
 在新环境上从零部署时，把下面代码块**整段复制**发给新的自主 Agent。它会照此一次性把脚手架搭好——GitHub 仓库群、指挥化体系、定时任务、连接器、Drive 资产库三库、看板空间、生产流水线，与本包实跑的体系一模一样，一个都不能缺。细节规矩以包内文件为准，prompt 里不重复抄。
