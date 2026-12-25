@@ -1,0 +1,116 @@
+# ============================================================
+# 频道配置模板 channel.yaml.template
+# 部署时复制为 channel.yaml 并实例化。
+# 只有 niche 与 style 两组来自启动问答（{{NICHE}} / {{STYLE}} 占位），
+# 其余字段都有定版默认值，部署时不要拿去问人类；要改默认值先读 WORKFLOW.md 对应节点。
+# ============================================================
+
+channel:
+  name: "{{CHANNEL_NAME}}"            # 部署时按利基+风格拟定
+  handle: "{{CHANNEL_HANDLE}}"        # 如 @YourChannel（字母 O 与数字 0 别混，登记时逐字核对）
+  id: "{{CHANNEL_ID}}"                # 频道创建后由 API 读回填入，形如 UCxxxx…（占位，勿手编）
+  owner_account: "{{OWNER_ACCOUNT}}"  # 频道主 Google 账号标识（仅备注归属，不写任何凭证）
+  country: "{{COUNTRY}}"              # 频道国家设置
+  category: Education                 # 默认分类：教育（按利基可改）
+  audience: not_made_for_kids         # 受众：非面向儿童
+  language: "{{LANGUAGE}}"            # 频道与内容语言（ISO 代码）
+  timezone: "{{TIMEZONE}}"            # 发布时间时区
+
+# ---- 问题 1 的答案：利基方向 ----
+niche:
+  direction: "{{NICHE}}"              # ★启动问答问题 1 的答案原文
+  audience: "{{TARGET_AUDIENCE}}"     # 目标观众
+  goal: "高播放量 + 高单价（RPM/CPM）"
+  # 分层架构：交集/组合利基只做架构，不做单支标题
+  layers:
+    entry: "{{ENTRY_LAYER}}"          # 入口层（引流）
+    scene: ["{{SCENE_1}}", "{{SCENE_2}}"]  # 场景层
+    retention: "{{RETENTION_LAYER}}"  # 留存层（只进长视频结尾兑现段）
+    phase2: "{{PHASE2_SEED}}"         # 第二阶段种子（讲故事第一、数据为证据）
+  title_rule: "讲故事第一、数据只当证据；交集词不做单支标题"
+
+# ---- 问题 2 的答案：风格 ----
+style:
+  direction: "{{STYLE}}"              # ★启动问答问题 2 的答案原文
+  persona_keywords: ["{{PERSONA_KEYWORD_1}}", "{{PERSONA_KEYWORD_2}}"]  # 按风格答案填
+  palette:                            # 示例配色（按答案改）
+    base: "{{COLOR_BASE}}"
+    primary: "{{COLOR_PRIMARY}}"
+    neutral: "{{COLOR_NEUTRAL}}"
+    accent: "{{COLOR_ACCENT}}"
+  host:
+    name: "{{HOST_NAME}}"             # 主持人自称（部署时按风格定，如一个汉字名/短名）
+    name_reading: "{{HOST_READING}}"  # 读音，仅内部登记
+    name_rule: "表记一律用登记写法，片假名/旧表记全域禁用"
+    banned_terms: []                  # 禁用表记与外语混入词清单，如 ["<旧表记>", "<外语误用词>"]
+    image: "{{PERSONA_IMAGE_SPEC}}"   # 人设形象规格（按风格落成）
+  visual_language: "{{VISUAL_LANGUAGE}}"  # 视觉语言：按频道定位自定（papercraft 纸艺只是示例视觉风格、可替换，非定版，见 skills/papercraft）
+  font_stack: "{{FONT_STACK}}"        # 主字体（vendored 本地引用，不走 CDN）
+  watermark_position: bottom_left     # 人设水印左下角（右下与平台水印重叠）
+
+# ---- 生产定版默认值 ----
+production:
+  format: "无脸 + AI 配音全自动，16:9 长视频"
+  video_length:
+    main_minutes: [10, 14]            # 主力长视频时长区间
+    tutorial_minutes: [15, 18]        # 实操教程型可放宽
+    min_minutes: 12                   # 定版口播目标下限（示例频道口径；按利基可在 [10,14] 内定）
+  publish:
+    cadence: "+12h rolling"           # 每支间隔 +12 小时滚动公开
+    mode: "先传私享设 publishAt=排期尾 +12 小时"
+  voice:
+    provider: fish-audio
+    reference_id: "{{VOICE_REFERENCE_ID}}"  # 定版声线 ID（选型原则：避热门撞声、优先长尾，见 CONNECTORS.md）
+    model: "{{TTS_MODEL}}"            # 免费窗有到期风险，关注官方口径
+    chars_per_minute: "{{CHARS_PER_MINUTE}}"  # 语速实测回填；新声线必须实测
+  bgm:
+    provider: soundza
+    gain_mode: "全程恒定低音量、固定增益一次定死，不用 ducking"
+    opening: "片头固定 BGM 每集整段套用，各集不换"
+  sfx:
+    enabled: false                    # 默认暂停（控制卡点未稳）；数据保留存档，待主理人开口启用
+  subtitles:
+    burned_in: true                   # 内嵌烧录为主力：一行制、约 30 字内切短、关键词强调色
+    external_srt: true                # 外挂 SRT 并行：上传前必须 ASR 逐词对齐校准
+  render:
+    engine: "GitHub Actions（云端渲染仓）"
+    local_render: false               # 本机零帧渲染：只写代码/静帧/拼接/抽帧自检
+    outputs: ["1080p 原生（母版）", "2160p 拉升（上传版）"]
+
+# ---- 系列与播放列表（部署时按利基实例化，API 建好后回填 ID）----
+series:
+  # 按利基实例化：每系列一个播放列表，全部 public
+  - name: "{{SERIES_1}}"
+    playlist_id: "{{PLAYLIST_ID_1}}"
+  - name: "{{SERIES_2}}"
+    playlist_id: "{{PLAYLIST_ID_2}}"
+  - name: "{{SERIES_3}}"
+    playlist_id: "{{PLAYLIST_ID_3}}"
+  - name: "{{SERIES_4}}"
+    playlist_id: "{{PLAYLIST_ID_4}}"
+  - name: "{{SERIES_5}}"
+    playlist_id: "{{PLAYLIST_ID_5}}"
+  - name: "{{SERIES_6}}"              # 子系列分开计数时注明
+    playlist_id: "{{PLAYLIST_ID_6}}"
+numbering:
+  internal_ep_code: "EP001…"          # 内部编号，绝不进观众文案
+  audience_numbering: "系列内「第N回」（按发布顺序，子系列分开数）"
+
+# ---- 资产与备份 ----
+assets:
+  index_file: asset_index.json        # 每条必有 desc + scope + origin_episode
+  common_library: "{{COMMON_LIBRARY_PATH}}"   # 公共资产库（频道备份库内）
+  backup_targets: ["主资产库", "频道备份库", "资产索引多处同步"]
+  backup_rule: "出新第一时间同步，不攒批；正片不入备份库；低清样片只备定版一份"
+  voice_lifecycle: "样片形成前立即双份备份；发布+样片齐后本地可删，备份保留"
+
+# ---- 工具账号（只登记标识与路径，绝不写凭证值）----
+tools:
+  yutu:
+    credentials_dir: "{{YUTU_CREDENTIALS_DIR}}"  # client_secret.json / youtube.token.json 所在（权限 700）
+    call_mode: file                   # 铁规：文件模式调用，不用环境变量快照
+    oauth_consent: testing            # testing=约 7 天过期风险；published=根治（人类在控制台发布）
+  youtube_data_api:
+    quota_per_day: 10000
+    search_cost: 100
+  canary_video_id: "{{CANARY_VIDEO_ID}}"  # 演练/检查件视频（长期保留，健康检查读它）
