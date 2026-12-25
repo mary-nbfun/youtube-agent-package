@@ -11,7 +11,7 @@
 
 人类只做包里明示的少数**必办项**（账号、授权、验证类，AI 不能代办），其余全部由 agent 按包内规矩自动推进；口径内的取舍由 agent 自己拍板，不逐件回问人类。
 
-**整包下载**：[youtube-agent-package.zip](../youtube-agent-package.zip?raw=true)——下载后把 zip 传给新的自主 Agent，再执行下面这段初始化部署 Prompt 即可。zip 内的 README 与本文件一致。
+**整包下载**：[youtube-agent-package.zip](https://github.com/mary-nbfun/youtube-agent-package/archive/refs/heads/main.zip)——下载后把 zip 传给新的自主 Agent，再执行下面这段初始化部署 Prompt 即可。zip 内的 README 与本文件一致。
 
 ## 经验沉淀地图（每条经验落在哪，新自主 Agent 照此调用）
 
