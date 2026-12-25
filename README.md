@@ -30,6 +30,7 @@
 **Runbook / Workflow 层（日常纪律，派单与自检引用）**
 - Studio 操作拟人化 + 迁移即停手 + 撞验证处置：RUNBOOKS/08、WORKFLOW 发布检查单、初始化 prompt 硬线
 - 一次落地（只有渲染串行、其余每集整套完成）：WORKFLOW 全局纪律、RUNBOOKS/01–08
+- 渲染技术路线选型（Remotion / givemotion / HyperFrames 三选一，默认 givemotion）：RUNBOOKS/05「渲染技术路线选型」
 - 避坑八条 + 标题护栏：WORKFLOW 选题/包装节点、RUNBOOKS/01、07、AUTOMATION/weekly-topic（3.6 避坑复盘）
 - 证据版变体（可信度底座）+ A/B/C 三型差异化 + 变体删测试重建：RUNBOOKS/07、WORKFLOW 全局纪律 J
 - Shorts 封面留白 ≥15% + 货架裁切检查：RUNBOOKS/07、WORKFLOW 全局纪律 J

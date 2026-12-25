@@ -8,6 +8,18 @@
 
 **所有帧渲染走云端渲染线（GitHub Actions 渲染仓），本机零帧渲染。** 本机只做：写 composition 代码、出静帧验长相、ffmpeg 拼接与音频合成、抽帧自检。长视频按场分段渲（分段并行有上限）、ffmpeg 拼接；3D 场景渲染步要装目标语言字体包。成片必抽帧验。
 
+## 渲染技术路线选型（Remotion / givemotion / HyperFrames）
+
+三条都是「代码写画面、headless Chrome 逐帧捕获、ffmpeg 编码」的程序化渲染路线，差别在创作模型、许可证与生态成熟度。选型登记进 channel.yaml，选定后不逐集换。
+
+| 路线 | 定位 | 优势 | 代价/风险 | 适用 |
+|---|---|---|---|---|
+| **givemotion**（本包示例现行） | 为自主 Agent 设计的 HTML 引擎：一个 HTML 文件即 composition，虚拟时钟逐帧确定性渲染 | MIT、零 npm 依赖、无账号无遥测；自带 check/snapshot/review 自检回路，Agent 改完自己看帧；改一处只重渲受影响的 1–2 秒；单包好装进 CI | 0.x 阶段（2026-12 最新 0.1.9），选项可能随小版本变，**必须钉版本**；生态/模板/社区最小，冷门问题要自己啃 | Agent 主笔、HTML/CSS/JS 顺手、要零许可证成本与轻量 CI 的新部署 |
+| **HyperFrames**（HeyGen 开源） | HTML-native 框架：data 属性定时间轨，GSAP/CSS/Lottie/Three.js 等可 seek 动画经适配器接入 | Apache 2.0、无按次费用；生态大（catalog、Studio、agent skills、本地并行与 Lambda 分布式渲染）；确定性 seek 模型成熟 | 依赖体积大（monorepo 多包）；须守确定性纪律（暂停时间线、不用墙钟/未播种随机），违规静默出错；Node 22+ | 要现成目录/模板、并行或云端分布式渲染、长期规模化生产的部署 |
+| **Remotion** | React 组件即视频：composition 是 React 组件，props 参数化批量出片 | 生态最成熟：模板、Studio、Player 嵌入、Lambda/Cloud Run 渲染久经考验；React 团队可复用组件库 | **source-available 非 OSI 开源**：个人与 ≤3 人公司免费，4 人以上 Creators $25/席/月或 Automators $0.01/次（$100/月保底）；React 构建链重 | 已有 React 资产/团队、要网页 Player 嵌入、且许可证口径确认无碍的部署 |
+
+**选型建议**：新部署默认 **givemotion**——Agent 写 HTML 的回路最短、自检内置、MIT 零成本、CI 只装 Node+ffmpeg+Chrome，与本包「本机写代码、云端分段渲」的打法直接契合；钉死版本号、升级先冒烟再切。出现以下情况再换：需要模板目录/分布式并行渲染压墙钟、或 givemotion 0.x 变更反复打断流水线 → HyperFrames（同为 HTML 模型，迁移成本最低）；团队本身是 React 栈且要复用组件/嵌入 Player、并已确认许可证 → Remotion。无论选哪条，分层/同源/转场语义与云端渲染铁规不变，换引擎不换纪律。
+
 ## 分层规范（L0–L5，自下而上）
 
 - **L0 背景层**：全频道统一背景（片头那张底；示例纸艺为纸面地面 + 色晕染 + 撕纸色块 + 视觉母题元素），所有场共用；背景抢前景时虚化/降对比/压暗，前景信息优先。
